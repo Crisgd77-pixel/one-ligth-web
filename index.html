@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>One Light | Banda Oficial</title>
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        :root {
+            --primary-color: #f1c40f; /* Color dorado/luz */
+            --dark-bg: #121212;
+            --light-text: #ffffff;
+            --card-bg: #1e1e1e;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--dark-bg);
+            color: var(--light-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        a { text-decoration: none; color: white; transition: 0.3s; }
+        a:hover { color: var(--primary-color); }
+
+        /* --- NAVEGACIÓN --- */
+        nav {
+            background: rgba(0, 0, 0, 0.95);
+            padding: 1rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            border-bottom: 1px solid #333;
+        }
+
+        .logo { font-size: 1.5rem; font-weight: bold; color: var(--primary-color); margin-left: 20px; text-shadow: 0 0 10px rgba(241, 196, 15, 0.3); }
+        .nav-links { list-style: none; display: flex; margin-right: 40px; }
+        .nav-links li { margin-left: 20px; }
+
+        /* --- PORTADA PRINCIPAL (REGRESO A LA FOTO DE LA BANDA) --- */
+        #portada-full {
+            height: 100vh;
+            width: 100%;
+            /* Volvemos a usar la foto de la banda */
+            background: url('portada.jpeg') no-repeat center center;
+            background-size: cover;
+            /* background-attachment: fixed; <- Puedes descomentar esto si quieres efecto parallax en la portada */
+        }
+
+        /* --- EFECTOS FADE-IN --- */
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .fade-in-section.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- BIENVENIDA --- */
+        #bienvenida-texto {
+            padding: 100px 20px;
+            text-align: center;
+            background-color: var(--dark-bg);
+        }
+
+        h1 { 
+            font-size: 5rem; 
+            margin: 0; 
+            text-transform: uppercase; 
+            letter-spacing: 5px; 
+            color: white;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+        }
+        
+        .mission { 
+            font-size: 1.8rem; 
+            max-width: 900px; 
+            margin: 30px auto 0 auto;
+            font-style: italic; 
+            color: #ddd;
+        }
+
+        /* --- SECCIONES GENERALES --- */
+        section { padding: 80px 20px; text-align: center; }
+        h2 { font-size: 2.5rem; color: var(--primary-color); margin-bottom: 40px; text-transform: uppercase; letter-spacing: 2px; }
+
+        /* --- INTEGRANTES --- */
+        .members-grid {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        .member-card {
+            background: var(--card-bg);
+            width: 250px;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            border: 1px solid #333;
+        }
+
+        .member-card:hover { 
+            transform: translateY(-10px); 
+            box-shadow: 0 0 25px rgba(241, 196, 15, 0.4); 
+            border-color: var(--primary-color);
+        }
+        
+        .member-img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            background-color: #333;
+        }
+
+        .member-info { padding: 15px; }
+        .member-info h3 { margin: 0; color: var(--primary-color); font-size: 1.2rem; }
+        .member-info p { margin: 5px 0; font-size: 0.9rem; color: #ccc; }
+
+        /* --- BIOGRAFÍAS (ESTILO PREMIUM) --- */
+        .bio-detail {
+            max-width: 800px;
+            margin: 40px auto 60px auto;
+            background: linear-gradient(145deg, #1f1f1f, #161616);
+            padding: 40px;
+            border-radius: 15px;
+            border-top: 4px solid var(--primary-color);
+            border-bottom: 1px solid #333;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 20px rgba(241, 196, 15, 0.1);
+            text-align: left;
+            display: none; 
+            position: relative;
+        }
+        
+        .bio-detail.active { display: block; animation: fadeIn 0.6s ease-in-out; }
+
+        .bio-detail h3 {
+            font-size: 2.2rem;
+            color: white;
+            margin-top: 0;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .bio-detail p {
+            font-size: 1.15rem;
+            color: #d1d1d1;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .bio-detail strong { color: var(--primary-color); font-weight: 600; }
+
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(20px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        /* --- NUEVA SECCIÓN: DISCOGRAFÍA --- */
+        .albums-container {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            flex-wrap: wrap;
+        }
+
+        .album-item {
+            text-align: center;
+            max-width: 400px;
+        }
+
+        .album-cover {
+            width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid #333;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .album-cover:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 40px rgba(241, 196, 15, 0.2);
+            border-color: var(--primary-color);
+        }
+
+        .album-title {
+            margin-top: 15px;
+            font-size: 1.2rem;
+            color: #ddd;
+            font-weight: bold;
+        }
+
+        /* --- MÚSICA --- */
+        .music-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .music-placeholder {
+            width: 300px;
+            height: 150px;
+            background: #222;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            border: 1px dashed #555;
+            color: #777;
+            overflow: hidden;
+        }
+        
+        .music-placeholder img {
+            width: 80%;
+            height: auto;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        .music-placeholder:hover img {
+            opacity: 1;
+        }
+
+        /* --- CONTACTO --- */
+        form {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid #333;
+        }
+        input, textarea {
+            padding: 15px;
+            background: #0f0f0f;
+            border: 1px solid #333;
+            color: white;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 8px rgba(241, 196, 15, 0.2);
+        }
+        button {
+            padding: 15px;
+            background: var(--primary-color);
+            border: none;
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            border-radius: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        button:hover { 
+            background: #fff; 
+            box-shadow: 0 0 15px white;
+        }
+
+        .social-icons {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.5rem;
+        }
+
+        .social-icons img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            transition: transform 0.3s;
+        }
+
+        .social-icons img:hover {
+            transform: scale(1.1);
+        }
+        
+        .social-separator {
+            color: #555;
+            font-weight: 300;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background: black;
+            padding: 40px 20px;
+            text-align: center;
+            margin-top: 50px;
+            font-size: 0.9rem;
+            color: #777;
+            border-top: 1px solid #222;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">ONE LIGHT</div>
+        <ul class="nav-links">
+            <li><a href="#portada-full">Inicio</a></li>
+            <li><a href="#integrantes">¿Quiénes Somos?</a></li>
+            <li><a href="#discografia">Discografía</a></li> <li><a href="#musica">Música</a></li>
+            <li><a href="#contacto">Contacto</a></li>
+        </ul>
+    </nav>
+
+    <section id="portada-full">
+        </section>
+
+    <section id="bienvenida-texto" class="fade-in-section">
+        <h1>ONE LIGHT</h1>
+        <p class="mission">"Nuestra misión es llevar luz en medio de la oscuridad a través de la adoración, conectando corazones con el propósito divino."</p>
+    </section>
+
+    <section id="integrantes" class="fade-in-section">
+        <h2>¿Quiénes somos One Light?</h2>
+        <p style="margin-bottom: 40px; color: #888;">Haz clic en nuestra foto para conocer nuestra historia.</p>
+        
+        <div class="members-grid">
+            <div class="member-card" onclick="showBio('cristian')">
+                <img src="cristian.jpeg" alt="Cristian" class="member-img">
+                <div class="member-info">
+                    <h3>Cristian</h3>
+                    <p>Líder, Piano y Voz</p>
+                </div>
+            </div>
+
+            <div class="member-card" onclick="showBio('brayan')">
+                <img src="brayan.jpg" alt="Brayan" class="member-img">
+                <div class="member-info">
+                    <h3>Brayan</h3>
+                    <p>Guitarrista</p>
+                </div>
+            </div>
+
+            <div class="member-card" onclick="showBio('jazhiel')">
+                <img src="jazhiel.jpeg" alt="Jazhiel" class="member-img">
+                <div class="member-info">
+                    <h3>Jahaziel</h3>
+                    <p>Guitarrista</p>
+                </div>
+            </div>
+
+            <div class="member-card" onclick="showBio('emmanuel')">
+                <img src="emmanuel.jpeg" alt="Emmanuel" class="member-img">
+                <div class="member-info">
+                    <h3>Emmanuel</h3>
+                    <p>Bajista</p>
+                </div>
+            </div>
+
+            <div class="member-card" onclick="showBio('uziel')">
+                <img src="uziel.jpeg" alt="Uziel" class="member-img">
+                <div class="member-info">
+                    <h3>Uziel</h3>
+                    <p>Baterista</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="bios-display">
+        <div id="bio-cristian" class="bio-detail">
+            <h3>Sobre Cristian</h3>
+            <p>Como la voz principal y el corazón detrás del piano en One Light, Cristian no solo busca interpretar música, sino crear una atmósfera donde el cielo toque la tierra. Su liderazgo se define por una pasión contagiosa y una búsqueda constante de la dirección divina en cada nota.</p>
+            <p>Su trayectoria musical comenzó desde muy temprana edad, descubriendo en los acordes y melodías un lenguaje natural para expresarse. Actualmente, funge como director de alabanza en la iglesia <strong>Jesucristo es la Solución</strong> en su natal Camargo, Chihuahua, donde ha cultivado la experiencia y sensibilidad espiritual que hoy caracterizan el sonido de la banda.</p>
+            <p>Más que un músico, Cristian se considera un adorador que ha decidido rendir sus dones y talentos a los pies de Jesús, con el firme propósito de ser un instrumento útil para que otros puedan experimentar la presencia de Dios.</p>
+        </div>
+        <div id="bio-brayan" class="bio-detail">
+            <h3>Sobre Brayan</h3>
+            <p>Brayan aporta a One Light no solo melodías en la guitarra, sino una profundidad espiritual forjada desde la cuna. Al ser hijo de pastores, ha crecido inmerso en un legado de fe y servicio, lo que le permite entender la adoración desde una perspectiva integral.</p>
+            <p>Su talento es multifacético: domina tanto el ritmo en la batería como la armonía en la guitarra, y además sirve activamente predicando la Palabra en su iglesia local, <strong>Victory</strong>. Esta combinación le permite crear arreglos musicales que no solo suenan bien, sino que ministran al corazón.</p>
+            <p>Tras reconocer a Jesús como su Señor y Salvador en un encuentro personal, su pasión se ha enfocado en una sola meta: vivir para adorarlo. Brayan busca, a través de cada acorde, ser un reflejo vivo del amor de Dios y una luz que guíe a otros hacia Él.</p>
+        </div>
+        <div id="bio-jazhiel" class="bio-detail">
+            <h3>Sobre Jahaziel</h3>
+            <p>Jahaziel es sinónimo de constancia y excelencia musical dentro de One Light. Al haber crecido en un hogar pastoral, el servicio corre por sus venas, pero es su decisión personal de consagrarse a Dios lo que define su carácter como un joven apartado y dedicado a la obra.</p>
+            <p>Su pasión por la música va más allá de la interpretación; Jahaziel es un formador de talentos que enseña música y ejerce como director de alabanza en la iglesia <strong>Manantial de Vida</strong>. Esta experiencia docente y ministerial se refleja en su ejecución precisa y madura en la guitarra.</p>
+            <p>Con la habilidad de dominar tanto las cuerdas como la percusión, aporta una riqueza rítmica y armónica esencial para la banda. Jahaziel vive con una premisa clara: estar siempre dispuesto a servir, asegurándose de que cada melodía cumpla el propósito de glorificar a Dios.</p>
+        </div>
+        <div id="bio-emmanuel" class="bio-detail">
+            <h3>Sobre Emmanuel</h3>
+            <p>Emmanuel es el encargado de sostener el fundamento sonoro de One Light. Con un talento natural innegable, domina las frecuencias graves en el bajo, aportando el peso y la profundidad necesaria para que la música tenga cuerpo y fuerza.</p>
+            <p>Su vida ha estado ligada al altar desde su niñez. Como hijo de los pastores de la iglesia <strong>Jesucristo es la Solución</strong> en Meoqui, Chihuahua, ha crecido sirviendo incondicionalmente. Su versatilidad es notable: aunque en la banda hace vibrar el bajo, en su congregación local lidera con la guitarra, demostrando una comprensión musical completa.</p>
+            <p>Pero Emmanuel es más que notas musicales; es un joven comprometido con la expansión del Reino. Comparte la Palabra de Dios en reuniones de jóvenes y, más importante aún, predica con el ejemplo a través de sus acciones. Su anhelo es que cada línea de bajo no solo se escuche, sino que resuene en el espíritu de quienes escuchan.</p>
+        </div>
+        <div id="bio-uziel" class="bio-detail">
+            <h3>Sobre Uziel</h3>
+            <p>Uziel es el motor rítmico y el corazón palpitante de One Light. Como baterista, su función va más allá de marcar el tiempo; él establece la atmósfera dinámica sobre la cual fluye la adoración, tocando con una fuerza y precisión que contagian energía.</p>
+            <p>Comparte raíces espirituales profundas en la iglesia <strong>Manantial de Vida</strong>, donde no solo es hijo de los pastores, sino un servidor activo en la batería. Al igual que en la banda, en su congregación se destaca por ser ese joven siempre dispuesto a apoyar, con un espíritu de servicio inquebrantable.</p>
+            <p>Su compromiso no es solo con el instrumento, sino con la búsqueda constante de Dios. Para Uziel, cada golpe de baqueta es una expresión de reverencia y una invitación a que otros se unan al ritmo del cielo.</p>
+        </div>
+    </section>
+
+    <section id="discografia" class="fade-in-section">
+        <h2>Discografía</h2>
+        <p style="margin-bottom: 40px; color: #888;">Nuestros últimos lanzamientos.</p>
+        
+        <div class="albums-container">
+            <div class="album-item">
+                <img src="arte1.jpeg" alt="Portada Álbum 1" class="album-cover">
+                <p class="album-title">Nuevo Sencillo</p>
+            </div>
+
+            <div class="album-item">
+                <img src="arte2.jpeg" alt="Portada Álbum 2" class="album-cover">
+                <p class="album-title">Próximo Lanzamiento</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="musica" class="fade-in-section">
+        <h2>Escucha nuestra Música</h2>
+        <div class="music-container">
+            <div class="music-placeholder">
+                <img src="spotify-logo.png" alt="Logo de Spotify">
+            </div>
+            <div class="music-placeholder">
+                <img src="youtube-logo.jpg" alt="Logo de YouTube">
+            </div>
+        </div>
+        <p style="margin-top:20px"><a href="#" style="color:var(--primary-color)">Ver perfil completo en Spotify &rarr;</a></p>
+    </section>
+
+    <section id="contacto" class="fade-in-section">
+        <h2>Contáctanos</h2>
+        <p>¿Quieres invitar a One Light a tu evento? Escríbenos.</p>
+        <form>
+            <input type="text" placeholder="Tu Nombre" required>
+            <input type="email" placeholder="Tu Correo" required>
+            <textarea rows="5" placeholder="Mensaje" required></textarea>
+            <button type="submit">ENVIAR MENSAJE</button>
+        </form>
+        
+        <div class="social-icons">
+            <a href="#" target="_blank" title="Instagram">
+                <img src="instagram-logo.png" alt="Logo de Instagram">
+            </a>
+            <span class="social-separator">|</span>
+            <a href="#" target="_blank" title="Facebook">
+                <img src="facebook-logo.png" alt="Logo de Facebook">
+            </a>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 One Light. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        function showBio(member) {
+            const allBios = document.querySelectorAll('.bio-detail');
+            allBios.forEach(bio => bio.classList.remove('active'));
+
+            const selectedBio = document.getElementById('bio-' + member);
+            if(selectedBio) {
+                selectedBio.classList.add('active');
+                setTimeout(() => {
+                    selectedBio.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 100);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const fadeSections = document.querySelectorAll('.fade-in-section');
+
+            const appearOptions = {
+                threshold: 0.2, 
+                rootMargin: "0px 0px -100px 0px" 
+            };
+
+            const appearOnScroll = new IntersectionObserver(function(entries, appearOnScroll) {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) {
+                        return;
+                    } else {
+                        entry.target.classList.add('is-visible');
+                        appearOnScroll.unobserve(entry.target);
+                    }
+                });
+            }, appearOptions);
+
+            fadeSections.forEach(section => {
+                appearOnScroll.observe(section);
+            });
+        });
+    </script>
+</body>
+</html>
